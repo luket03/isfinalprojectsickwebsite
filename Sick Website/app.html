@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Where Should You Ski? — Luke Tanner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0f1e;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --gold: #e8c84a;
+      --blue: #4a9eff;
+      --text: #f0ede6;
+      --muted: #7a8499;
+      --border: #1e2a40;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      padding: 20px 30px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+    header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 4px; color: var(--gold); }
+    header a { font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+    header a:hover { color: var(--gold); }
+
+    /* Main layout */
+    main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    /* Hero text */
+    .app-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 5.5rem); letter-spacing: 4px; line-height: 1; margin-bottom: 10px; }
+    .app-sub { font-size: .85rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 30px; }
+    .app-desc { font-size: 1rem; color: var(--muted); max-width: 550px; line-height: 1.7; margin-bottom: 40px; }
+
+    /* Quiz card */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 36px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      margin-bottom: 32px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+    .question-num { font-size: .75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .question-text { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 2px; margin-bottom: 28px; line-height: 1.2; }
+
+    /* Options */
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media(max-width: 520px) { .options { grid-template-columns: 1fr; } }
+    .opt-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 16px 20px;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Lato', sans-serif;
+      font-size: .95rem;
+      line-height: 1.4;
+      transition: all 0.18s;
+      border-radius: 0;
+    }
+    .opt-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(232,200,74,.06); }
+    .opt-btn.selected { border-color: var(--gold); background: rgba(232,200,74,.12); color: var(--gold); }
+    .opt-btn .opt-label { font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 4px; }
+    .opt-btn.selected .opt-label { color: rgba(232,200,74,.7); }
+
+    /* Nav buttons */
+    .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
+    .btn-primary {
+      background: var(--gold);
+      color: #0a0f1e;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      padding: 12px 30px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .btn-primary:hover { background: #f0d45a; }
+    .btn-primary:disabled { background: #333; color: #555; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Lato', sans-serif;
+      font-size: .85rem;
+      letter-spacing: 1px;
+      padding: 10px 22px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+    /* Result card */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px;
+      display: none;
+    }
+    .result-card.show { display: block; }
+    .result-rank { font-size: .75rem; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    .result-name { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; letter-spacing: 3px; line-height: 1; margin-bottom: 6px; }
+    .result-country { font-size: .9rem; color: var(--muted); margin-bottom: 20px; letter-spacing: 1px; }
+    .result-desc { font-size: 1rem; color: #bbb; line-height: 1.8; max-width: 600px; margin-bottom: 28px; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 30px; }
+    .stat-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 16px 22px;
+      min-width: 120px;
+    }
+    .stat-label { font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 1px; color: var(--gold); }
+    .match-score { font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .score-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; max-width: 300px; }
+    .score-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #f0d45a); border-radius: 3px; transition: width 1s ease; }
+    .score-num { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--gold); margin-top: 6px; }
+
+    /* Restart */
+    .restart-row { margin-top: 28px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+    /* Fun facts ticker */
+    .fun-fact {
+      background: rgba(232,200,74,.07);
+      border-left: 3px solid var(--gold);
+      padding: 14px 18px;
+      margin-top: 24px;
+      font-size: .9rem;
+      color: #aaa;
+      line-height: 1.6;
+    }
+    .fun-fact strong { color: var(--gold); }
+
+    /* Snowflake bg decoration */
+    .snow-bg {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none; overflow: hidden; z-index: 0;
+    }
+    .flake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255,255,255,.04);
+      font-size: 1.2rem;
+      animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+    main { position: relative; z-index: 1; }
+    header { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+
+<!-- Snowflake background -->
+<div class="snow-bg" id="snowBg"></div>
+
+<header>
+  <h1>❄ Ski Matcher</h1>
+  <a href="scratch.html">← Back</a>
+</header>
+
+<main>
+  <p class="app-sub">Interactive Quiz</p>
+  <h1 class="app-title">Where Should<br>You Ski?</h1>
+  <p class="app-desc">Answer 6 questions and we'll match you to your perfect ski destination — from Utah powder to Japan's legendary champagne snow.</p>
+
+  <!-- Quiz -->
+  <div class="quiz-card" id="quizCard">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="question-num" id="qNum">Question 1 of 6</div>
+    <div class="question-text" id="qText"></div>
+    <div class="options" id="optionsGrid"></div>
+    <div class="quiz-nav">
+      <button class="btn-ghost" id="backBtn" onclick="goBack()" style="display:none">← Back</button>
+      <button class="btn-primary" id="nextBtn" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div class="result-rank">Your perfect resort</div>
+    <div class="result-name" id="resName"></div>
+    <div class="result-country" id="resCountry"></div>
+    <div class="result-desc" id="resDesc"></div>
+    <div class="stat-row" id="resStats"></div>
+    <div class="match-score">Match score</div>
+    <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+    <div class="score-num" id="scoreNum"></div>
+    <div class="fun-fact" id="resFact"></div>
+    <div class="restart-row">
+      <button class="btn-primary" onclick="restart()">Try Again</button>
+      <a href="scratch.html" style="font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;">← More Sick Things</a>
+    </div>
+  </div>
+</main>
+
+<script>
+// === QUESTIONS ===
+const questions = [
+  {
+    text: "What kind of snow are you dreaming about?",
+    key: "snow",
+    options: [
+      { label: "A", text: "Deep, dry, champagne powder", value: "powder" },
+      { label: "B", text: "Groomed corduroy from top to bottom", value: "groomed" },
+      { label: "C", text: "Spring slush — sunshine and no jacket", value: "spring" },
+      { label: "D", text: "Whatever — just make it epic", value: "any" }
+    ]
+  },
+  {
+    text: "What's your ideal après-ski scene?",
+    key: "apres",
+    options: [
+      { label: "A", text: "Hot spring (onsen) in a snowy forest", value: "onsen" },
+      { label: "B", text: "Packed lodge with live music and cold beer", value: "lodge" },
+      { label: "C", text: "Quiet local restaurant with incredible food", value: "food" },
+      { label: "D", text: "Back to the hotel — I'm exhausted from skiing", value: "sleep" }
+    ]
+  },
+  {
+    text: "How far are you willing to travel?",
+    key: "travel",
+    options: [
+      { label: "A", text: "Drive distance — I want to be there by noon", value: "close" },
+      { label: "B", text: "A short flight is fine", value: "medium" },
+      { label: "C", text: "I'll fly anywhere for the right resort", value: "far" },
+      { label: "D", text: "I'm booking a 14-hour flight — let's go", value: "very_far" }
+    ]
+  },
+  {
+    text: "What kind of terrain excites you most?",
+    key: "terrain",
+    options: [
+      { label: "A", text: "Deep tree runs and untouched backcountry", value: "trees" },
+      { label: "B", text: "Long groomed runs, top to bottom", value: "groomers" },
+      { label: "C", text: "Moguls, cliffs, and expert-only chutes", value: "expert" },
+      { label: "D", text: "Mellow blues — I'm here for the vibe", value: "easy" }
+    ]
+  },
+  {
+    text: "What's your skiing style?",
+    key: "style",
+    options: [
+      { label: "A", text: "First chair, last chair — maximum vertical", value: "hardcore" },
+      { label: "B", text: "A few solid runs, then hot chocolate", value: "casual" },
+      { label: "C", text: "Half skiing, half exploring the town", value: "explorer" },
+      { label: "D", text: "I mainly go for the mountain experience", value: "vibe" }
+    ]
+  },
+  {
+    text: "Pick your vibe.",
+    key: "vibe",
+    options: [
+      { label: "A", text: "Serene, remote, totally off the grid", value: "remote" },
+      { label: "B", text: "World-class with all the amenities", value: "luxury" },
+      { label: "C", text: "Cultural immersion — I want to learn something", value: "culture" },
+      { label: "D", text: "Legendary status — I want bragging rights", value: "legend" }
+    ]
+  }
+];
+
+// === RESORTS ===
+const resorts = [
+  {
+    name: "Niseko United",
+    country: "Hokkaido, Japan 🇯🇵",
+    desc: "The holy grail of powder skiing. Niseko receives over 15 meters of snowfall per season — some of the lightest, driest powder on earth, delivered by Siberian storms. World-class terrain, extraordinary food, and an onsen around every corner. You don't just ski here. You live it.",
+    stats: [
+      { label: "Annual Snow", value: "15m+" },
+      { label: "Vertical", value: "1,000m" },
+      { label: "Snow Type", value: "Powder" },
+      { label: "Vibe", value: "Legendary" }
+    ],
+    fact: "<strong>Fun fact:</strong> Niseko's snow is so light and dry that you can sometimes ski through chest-deep powder without getting wet. The area has been called the 'Powder Capital of the World' by ski magazines worldwide.",
+    scores: { snow: {powder:5, groomed:2, spring:0, any:3}, apres: {onsen:5, lodge:2, food:4, sleep:3}, travel: {close:0, medium:1, far:3, very_far:5}, terrain: {trees:5, groomers:2, expert:4, easy:1}, style: {hardcore:5, casual:3, explorer:4, vibe:4}, vibe: {remote:4, luxury:3, culture:5, legend:5} }
+  },
+  {
+    name: "Park City Mountain",
+    country: "Utah, USA 🇺🇸",
+    desc: "The biggest ski resort in the United States, and it's right here in Utah. Over 330 trails, 41 lifts, and legendary Utah powder — the famously light 'Greatest Snow on Earth.' Close to Salt Lake City, world-class, and somehow still feels like home. Park City is where serious skiers live.",
+    stats: [
+      { label: "Trails", value: "330+" },
+      { label: "Lifts", value: "41" },
+      { label: "Snow Type", value: "Utah Powder" },
+      { label: "Drive", value: "45 min SLC" }
+    ],
+    fact: "<strong>Fun fact:</strong> Utah's snow is technically classified as some of the driest in North America — often only 8% water content compared to 20%+ in wetter climates. That's why it's called 'The Greatest Snow on Earth.'",
+    scores: { snow: {powder:5, groomed:4, spring:2, any:5}, apres: {onsen:1, lodge:5, food:3, sleep:4}, travel: {close:3, medium:5, far:4, very_far:2}, terrain: {trees:4, groomers:5, expert:4, easy:4}, style: {hardcore:5, casual:4, explorer:3, vibe:3}, vibe: {remote:2, luxury:4, culture:2, legend:5} }
+  },
+  {
+    name: "Verbier",
+    country: "Swiss Alps, Switzerland 🇨🇭",
+    desc: "Verbier is where skiing meets luxury meets raw alpine power. Part of the Four Valleys ski area — one of the largest in Europe — with access to 410km of pistes and some of the most consequential off-piste terrain in the world. The Freeride World Tour comes here for a reason.",
+    stats: [
+      { label: "Pistes", value: "410km" },
+      { label: "Max Altitude", value: "3,330m" },
+      { label: "Freeride", value: "World-class" },
+      { label: "Vibe", value: "Elite" }
+    ],
+    fact: "<strong>Fun fact:</strong> Verbier's 'Vallon d'Arby' run is considered one of the most dangerous in the world — a 2,000m vertical descent through glaciers and cliffs. The Xtreme Verbier freeride competition has been held there since 1996.",
+    scores: { snow: {powder:4, groomed:3, spring:3, any:4}, apres: {onsen:1, lodge:4, food:5, sleep:3}, travel: {close:0, medium:2, far:5, very_far:4}, terrain: {trees:3, groomers:3, expert:5, easy:2}, style: {hardcore:5, casual:2, explorer:4, vibe:3}, vibe: {remote:3, luxury:5, culture:4, legend:5} }
+  },
+  {
+    name: "Whistler Blackcomb",
+    country: "British Columbia, Canada 🇨🇦",
+    desc: "Two massive mountains. One iconic village. Whistler Blackcomb is the largest ski resort in North America and consistently ranks as one of the best in the world. Epic terrain for every level, a buzzing village with food and nightlife, and easy access from Vancouver.",
+    stats: [
+      { label: "Vertical", value: "1,609m" },
+      { label: "Runs", value: "200+" },
+      { label: "Season", value: "Nov–May" },
+      { label: "From Vancouver", value: "2 hrs" }
+    ],
+    fact: "<strong>Fun fact:</strong> Whistler hosted the 2010 Winter Olympics alpine events. The Peak 2 Peak Gondola connecting the two mountains spans 4.4km — at the time of its opening, it was the longest unsupported lift span in the world.",
+    scores: { snow: {powder:4, groomed:5, spring:3, any:5}, apres: {onsen:2, lodge:5, food:4, sleep:3}, travel: {close:0, medium:3, far:5, very_far:3}, terrain: {trees:5, groomers:5, expert:4, easy:4}, style: {hardcore:5, casual:5, explorer:4, vibe:4}, vibe: {remote:3, luxury:4, culture:3, legend:5} }
+  },
+  {
+    name: "Chamonix",
+    country: "Mont Blanc Massif, France 🇫🇷",
+    desc: "The birthplace of modern skiing and mountaineering. Chamonix sits at the foot of Mont Blanc, Europe's highest peak, and offers some of the most dramatic, consequential terrain on the planet. The Vallée Blanche — a 20km off-piste glacier run — is a rite of passage. Come here if skiing is your religion.",
+    stats: [
+      { label: "Altitude", value: "3,842m" },
+      { label: "Vallée Blanche", value: "20km run" },
+      { label: "Style", value: "Expert/Adventure" },
+      { label: "Vibe", value: "Historic" }
+    ],
+    fact: "<strong>Fun fact:</strong> The Chamonix-Mont-Blanc area hosted the very first Winter Olympics in 1924. The Aiguille du Midi cable car — which delivers skiers to the top of the Vallée Blanche — was once the highest in the world.",
+    scores: { snow: {powder:3, groomed:2, spring:4, any:4}, apres: {onsen:1, lodge:3, food:5, sleep:2}, travel: {close:0, medium:1, far:5, very_far:4}, terrain: {trees:2, groomers:2, expert:5, easy:1}, style: {hardcore:5, casual:1, explorer:5, vibe:4}, vibe: {remote:5, luxury:3, culture:5, legend:5} }
+  }
+];
+
+// === STATE ===
+let current = 0;
+let answers = {};
+let selectedValue = null;
+
+// === INIT ===
+function init() {
+  generateSnow();
+  renderQuestion();
+}
+
+function generateSnow() {
+  const bg = document.getElementById('snowBg');
+  for (let i = 0; i < 25; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = '❄';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = (Math.random() * 1.2 + 0.5) + 'rem';
+    f.style.animationDuration = (Math.random() * 12 + 8) + 's';
+    f.style.animationDelay = (Math.random() * 10) + 's';
+    f.style.opacity = (Math.random() * 0.06 + 0.02);
+    bg.appendChild(f);
+  }
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('qNum').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('progressFill').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('backBtn').style.display = current > 0 ? 'block' : 'none';
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  selectedValue = answers[q.key] || null;
+
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (selectedValue === opt.value ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-label">${opt.label}</span>${opt.text}`;
+    btn.onclick = () => selectOption(opt.value);
+    grid.appendChild(btn);
+  });
+
+  updateNextBtn();
+}
+
+function selectOption(value) {
+  selectedValue = value;
+  answers[questions[current].key] = value;
+  document.querySelectorAll('.opt-btn').forEach(btn => btn.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  updateNextBtn();
+}
+
+function updateNextBtn() {
+  const btn = document.getElementById('nextBtn');
+  const isLast = current === questions.length - 1;
+  btn.disabled = !selectedValue;
+  btn.textContent = isLast ? 'Find My Resort →' : 'Next →';
+}
+
+function goNext() {
+  if (!selectedValue) return;
+  if (current < questions.length - 1) {
+    current++;
+    selectedValue = null;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function goBack() {
+  if (current > 0) {
+    current--;
+    selectedValue = answers[questions[current].key] || null;
+    renderQuestion();
+  }
+}
+
+function computeScores() {
+  return resorts.map(resort => {
+    let total = 0;
+    let max = 0;
+    Object.keys(answers).forEach(key => {
+      const val = answers[key];
+      const s = resort.scores[key];
+      if (s && s[val] !== undefined) {
+        total += s[val];
+        max += 5;
+      }
+    });
+    return { resort, score: max > 0 ? Math.round((total / max) * 100) : 0 };
+  }).sort((a, b) => b.score - a.score);
+}
+
+function showResult() {
+  document.getElementById('quizCard').style.display = 'none';
+  const ranked = computeScores();
+  const winner = ranked[0];
+  const r = winner.resort;
+  const score = winner.score;
+
+  document.getElementById('resName').textContent = r.name;
+  document.getElementById('resCountry').textContent = r.country;
+  document.getElementById('resDesc').textContent = r.desc;
+  document.getElementById('resFact').innerHTML = r.fact;
+
+  const statsEl = document.getElementById('resStats');
+  statsEl.innerHTML = r.stats.map(s =>
+    `<div class="stat-box"><div class="stat-label">${s.label}</div><div class="stat-value">${s.value}</div></div>`
+  ).join('');
+
+  const card = document.getElementById('resultCard');
+  card.classList.add('show');
+  setTimeout(() => {
+    document.getElementById('scoreFill').style.width = score + '%';
+    document.getElementById('scoreNum').textContent = score + '% match';
+  }, 200);
+}
+
+function restart() {
+  current = 0;
+  answers = {};
+  selectedValue = null;
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('scoreFill').style.width = '0%';
+  renderQuestion();
+}
+
+init();
+</script>
+</body>
+</html>
